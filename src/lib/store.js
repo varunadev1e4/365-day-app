@@ -4,6 +4,7 @@ import { useSyncExternalStore } from 'react'
 import { sb, DEMO } from './supabase.js'
 import { seedPayload } from './defaults.js'
 import { demoData } from './demo.js'
+import { YEAR_START, addDays } from './util.js'
 import { januaryPlan } from './january.js'
 import { normalise, toRows } from './plan.js'
 
@@ -130,6 +131,17 @@ async function fetchAll(table) {
   }
 }
 
+// Anything dated before 2027 stays in the database but is not shown (journal writing is kept).
+function visible(data) {
+  const from = rows => rows.filter(r => r.log_date >= YEAR_START)
+  const sessions = from(data.workout_sessions), ids = new Set(sessions.map(s => s.id))
+  return { ...data, daily_logs: from(data.daily_logs), habit_entries: from(data.habit_entries), workout_sessions: sessions,
+    session_sets: data.session_sets.filter(s => ids.has(s.session_id)),
+    plan_tasks: data.plan_tasks.filter(t => t.task_date >= YEAR_START),
+    plan_weeks: data.plan_weeks.filter(w => w.end_date >= YEAR_START),
+    reviews: data.reviews.filter(r => addDays(r.period_start, r.kind === 'week' ? 6 : 27) >= YEAR_START) }
+}
+
 export async function refresh() {
   if (!sb || state.locked) return
   await flush()
@@ -139,7 +151,7 @@ export async function refresh() {
     if (await isLocked()) return set({ locked: true })
     let data = Object.fromEntries(TABLES.map((t, i) => [t, rows[i]]))
     queue.forEach(op => { data = apply(data, op) })
-    set({ data, ready: true, lastSync: new Date(), status: queue.length ? state.status : 'saved' })
+    set({ data: visible(data), ready: true, lastSync: new Date(), status: queue.length ? state.status : 'saved' })
   } catch (e) {
     set({ status: navigator.onLine ? 'error' : 'offline', error: state.ready ? state.error : 'Could not load your data. Check the internet and try again.' })
   }

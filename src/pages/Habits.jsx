@@ -6,7 +6,7 @@ import { Card, Field, Input, Empty } from '../ui/kit.jsx'
 export default function Habits() {
   const { data } = useStore()
   const t = U.today(), logs = U.logMap(data), entries = U.entryMap(data)
-  const [month, setMonth] = useState(U.monthStart(t)), [open, setOpen] = useState(null), [name, setName] = useState('')
+  const [month, setMonth] = useState(U.monthStart(U.notBefore(t))), [open, setOpen] = useState(null), [name, setName] = useState('')
   const list = [...data.habits].sort((a, b) => a.position - b.position)
 
   const mark = (h, date, next) => {
@@ -28,16 +28,16 @@ export default function Habits() {
       const s = U.streak(h, logs, entries), state = U.habitState(h, t, logs, entries)
       return <Card key={h.id} className="habit">
         <div className="habit-top">
-          <button className={`tick ${state || ''}`} onClick={() => cycle(h, t)} aria-label={`${h.name} today: ${state || 'not marked'}`}>{state === 'done' ? '✓' : state === 'skipped' ? '↷' : h.icon}</button>
+          <button className={`tick ${state || ''}`} disabled={t < U.YEAR_START} onClick={() => cycle(h, t)} aria-label={`${h.name} today: ${state || 'not marked'}`}>{state === 'done' ? '✓' : state === 'skipped' ? '↷' : h.icon}</button>
           <div><h3>{h.name}</h3><p>{s.n} {s.unit} streak · {h.per_week === 7 ? 'daily' : `${h.per_week}× a week`}</p>
             <p>Week {U.show(U.habitPct(h, U.weekStart(t), t, logs, entries), '%')} · Month {U.show(U.habitPct(h, U.monthStart(t), t, logs, entries), '%')}</p></div>
           <button className="btn small" onClick={() => setOpen(open === h.id ? null : h.id)} aria-expanded={open === h.id}>{open === h.id ? 'Close' : 'History'}</button>
         </div>
         {open === h.id && <>
-          <div className="monthnav"><button className="btn small" onClick={() => setMonth(U.monthStart(U.addDays(month, -1)))}>←</button><b>{U.fmt(month, { month: 'long', year: 'numeric' })}</b><button className="btn small" onClick={() => setMonth(U.addDays(U.monthEnd(month), 1))}>→</button></div>
+          <div className="monthnav"><button className="btn small" disabled={month <= U.YEAR_START} onClick={() => setMonth(U.monthStart(U.addDays(month, -1)))}>←</button><b>{U.fmt(month, { month: 'long', year: 'numeric' })}</b><button className="btn small" onClick={() => setMonth(U.addDays(U.monthEnd(month), 1))}>→</button></div>
           <div className="grid7">{['M','T','W','T','F','S','S'].map((d, i) => <i key={i}>{d}</i>)}
             {Array.from({ length: (U.parse(month).getDay() + 6) % 7 }, (_, i) => <i key={'x' + i} />)}
-            {days.map(d => <button key={d} disabled={d > t} className={'cell ' + (U.habitState(h, d, logs, entries) || '')} onClick={() => cycle(h, d)}>{+d.slice(8)}</button>)}</div>
+            {days.map(d => <button key={d} disabled={d > t || d < U.YEAR_START} className={'cell ' + (U.habitState(h, d, logs, entries) || '')} onClick={() => cycle(h, d)}>{+d.slice(8)}</button>)}</div>
           <div className="row">
             <Field label="Name"><Input value={h.name} onSave={v => v && save('habits', { ...h, name: v })} /></Field>
             <Field label="Icon"><Input value={h.icon} maxLength={4} onSave={v => save('habits', { ...h, icon: v })} /></Field>

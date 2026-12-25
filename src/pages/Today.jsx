@@ -12,28 +12,28 @@ const ACTIVITIES = [['walk','strength_done','Strength training','strength'],['me
 export default function Today({ param }) {
   const { data } = useStore()
   const t = U.today()
-  const date = /^\d{4}-\d\d-\d\d$/.test(param || '') ? param : t
+  const date = U.notBefore(/^\d{4}-\d\d-\d\d$/.test(param || '') ? param : t)
+  const start = U.notBefore(t)
   const future = date > t
   const log = data.daily_logs.find(l => l.log_date === date) || {}
   const unit = data.profiles[0]?.waist_unit || 'cm'
   const set = k => v => saveLog(date, { [k]: v })
-  const go = d => { location.hash = d === t ? '#/' : '#/daily/' + d }
+  const go = d => { location.hash = d === start ? '#/' : '#/daily/' + d }
   const num = (k, label, extra) => <Field label={label}><Num key={date + k} value={log[k]} onSave={set(k)} {...extra} /></Field>
   const text = (k, label) => <Field label={label}><Input area key={date + k} value={log[k]} onSave={set(k)} /></Field>
   // what today's plan already ticks is not asked again
   const planned = new Set(P.currentTasks(data).filter(x => x.task_date === date).map(x => x.link))
   const dayNo = U.diffDays(U.YEAR_START, date) + 1
-  const sub = date < U.YEAR_START ? `${U.diffDays(date, U.YEAR_START)} days to Day 1` : date <= U.YEAR_END ? `Day ${dayNo} of 365` : ''
+  const sub = t < U.YEAR_START && date === start ? `starts in ${U.diffDays(t, U.YEAR_START)} days` : date <= U.YEAR_END ? `Day ${dayNo} of 365` : ''
 
   return <>
     <header className="datebar card yellow">
-      <button className="btn" onClick={() => go(U.addDays(date, -1))} aria-label="Previous day">←</button>
+      <button className="btn" disabled={date <= U.YEAR_START} onClick={() => go(U.addDays(date, -1))} aria-label="Previous day">←</button>
       <label><h1>{date === t ? 'Today' : U.fmt(date, { weekday: 'long' })}</h1>
         <span>{U.fmt(date, { day: 'numeric', month: 'long' })}{sub && ` · ${sub}`}</span>
-        <input type="date" value={date} onChange={e => e.target.value && go(e.target.value)} aria-label="Pick a date" /></label>
+        <input type="date" value={date} min={U.YEAR_START} onChange={e => e.target.value && go(e.target.value)} aria-label="Pick a date" /></label>
       <button className="btn" onClick={() => go(U.addDays(date, 1))} aria-label="Next day">→</button>
     </header>
-    {date < U.YEAR_START && date === t && <a className="btn wide" href="#/daily/2027-01-01">See the plan for 1 January →</a>}
     <Day key={date} date={date} />
     {!future && <Card title="Check-in">
       <Scale label="Mood" value={log.mood} onChange={set('mood')} faces={['😞','🙁','😐','🙂','😄']} />

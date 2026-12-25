@@ -22,14 +22,14 @@ function Year({ logs }) {
 
 export default function Progress() {
   const { data } = useStore()
-  const [view, setView] = useState('week'), [anchor, setAnchor] = useState(U.today())
+  const [view, setView] = useState('week'), [anchor, setAnchor] = useState(U.notBefore(U.today()))
   const t = U.today(), logs = U.logMap(data), base = data.profiles[0] || {}
   const year = Math.max(2027, +anchor.slice(0, 4))
   const a = view === 'week' ? U.weekStart(anchor) : view === 'month' ? U.monthStart(anchor) : `${year}-01-01`
   const b = view === 'week' ? U.addDays(a, 6) : view === 'month' ? U.monthEnd(a) : `${year}-12-31`
   const s = U.periodStats(data, a, b)
   const buckets = view === 'year' ? Array.from({ length: 12 }, (_, i) => { const x = `${year}-${U.pad(i + 1)}-01`; return { a: x, b: U.monthEnd(x), label: U.fmt(x, { month: 'short' }) } })
-    : U.range(a, b).map(d => ({ a: d, b: d, label: view === 'week' ? U.fmt(d, { weekday: 'short' }) : String(+d.slice(8)) }))
+    : U.range(U.notBefore(a), b).map(d => ({ a: d, b: d, label: view === 'week' ? U.fmt(d, { weekday: 'short' }) : String(+d.slice(8)) }))
   const review = data.reviews.find(r => r.kind === view && r.period_start === a)
   const weight = U.latest(data.daily_logs, 'weight') ?? base.weight
   const change = weight != null && base.weight != null ? U.round(weight - base.weight) : null
@@ -40,8 +40,8 @@ export default function Progress() {
   return <>
     <h1>Progress</h1>
     <nav className="subnav"><a href="#/habits">Habits</a><a href="#/goals">Goals</a><a href="#/history">Workouts</a></nav>
-    <Tabs value={view} onChange={v => { setView(v); setAnchor(t) }} items={[['week','Week'],['month','Month'],['year','Year']]} />
-    {view !== 'year' && <div className="monthnav"><button className="btn small" onClick={() => setAnchor(U.addDays(a, -1))} aria-label="Earlier">←</button><b>{U.fmt(a)} – {U.fmt(b)}</b><button className="btn small" disabled={b >= t} onClick={() => setAnchor(U.addDays(b, 1))} aria-label="Later">→</button></div>}
+    <Tabs value={view} onChange={v => { setView(v); setAnchor(U.notBefore(t)) }} items={[['week','Week'],['month','Month'],['year','Year']]} />
+    {view !== 'year' && <div className="monthnav"><button className="btn small" disabled={a <= U.YEAR_START} onClick={() => setAnchor(U.addDays(a, -1))} aria-label="Earlier">←</button><b>{U.fmt(U.notBefore(a))} – {U.fmt(b)}</b><button className="btn small" disabled={b >= t} onClick={() => setAnchor(U.addDays(b, 1))} aria-label="Later">→</button></div>}
     <div className="stats">
       <Stat label="Weight now" value={U.show(weight, ' kg')} sub={change ? `${change > 0 ? '+' : ''}${change} kg from start` : ''} />
       <Stat label="Mood" value={U.show(s.mood, '/5')} sub="average" />
@@ -61,7 +61,7 @@ export default function Progress() {
       <Card title={view === 'week' ? 'Weekly review' : 'Monthly review'}>
         {Q[view].map(([k, label]) => <Field key={a + view + k} label={label}><Input area value={review?.answers?.[k]} onSave={v => save('reviews', { kind: view, period_start: a, answers: { ...review?.answers, [k]: v } })} /></Field>)}
       </Card>
-      <details className="more"><summary>Share progress with your AI</summary><Export key={a} from={a} to={b} month={P.nextMonth(a)} /></details>
+      <details className="more"><summary>Share progress with your AI</summary><Export key={a} from={U.notBefore(a)} to={b} month={P.nextMonth(a)} /></details>
     </>}
   </>
 }

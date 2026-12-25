@@ -9,12 +9,13 @@ const n = v => v === '' || v == null ? null : Math.max(0, Number(v))
 const int = v => v === '' || v == null ? null : Math.round(n(v))
 
 function LogWorkout({ date: initial, data }) {
-  const [date, setDate] = useState(initial), [name, setName] = useState(''), [minutes, setMin] = useState(''), [rows, setRows] = useState([]), [msg, setMsg] = useState('')
+  const [date, setDate] = useState(U.notBefore(initial)), [name, setName] = useState(''), [minutes, setMin] = useState(''), [rows, setRows] = useState([]), [msg, setMsg] = useState('')
   const ex = data.exercises.filter(e => !e.archived)
   const row = id => { const e = data.exercises.find(x => x.id === id); return { key: crypto.randomUUID(), id, sets: Array.from({ length: e?.sets || 1 }, () => ({ reps: '', weight: '', seconds: '' })) } }
   const edit = (i, sets) => setRows(rows.map((r, j) => j === i ? { ...r, sets } : r))
   const load = id => { const r = data.routines.find(x => x.id === id); if (!r) return; setName(r.name); setRows(r.exercise_ids.filter(x => ex.some(e => e.id === x)).map(row)) }
   const submit = () => {
+    if (date > U.today()) return setMsg('You can save workouts from 1 January.')
     const filled = rows.flatMap(r => r.sets.filter(s => s.reps !== '' || s.weight !== '' || s.seconds !== '').map((s, i) => ({ exercise_id: r.id, set_no: i + 1, reps: int(s.reps), weight: n(s.weight), seconds: int(s.seconds) })))
     if (!filled.length) return setMsg('Fill at least one set first.')
     const s = save('workout_sessions', { log_date: date, name: name.trim() || 'Workout', minutes: minutes === '' ? null : Math.min(1440, int(minutes)) })
@@ -24,7 +25,7 @@ function LogWorkout({ date: initial, data }) {
   }
   return <Card title="Log a workout">
     <div className="row">
-      <Field label="Date"><input type="date" value={date} max={U.today()} onChange={e => e.target.value && setDate(e.target.value)} /></Field>
+      <Field label="Date"><input type="date" value={date} min={U.YEAR_START} max={U.notBefore(U.today())} onChange={e => e.target.value && setDate(e.target.value)} /></Field>
       <Field label="Start from a routine"><select value="" onChange={e => load(e.target.value)}><option value="">Choose…</option>{data.routines.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}</select></Field>
       <Field label="Name"><input value={name} onChange={e => setName(e.target.value)} /></Field>
       <Field label="Minutes"><input type="number" min="0" value={minutes} onChange={e => setMin(e.target.value)} /></Field>

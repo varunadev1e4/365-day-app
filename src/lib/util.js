@@ -5,6 +5,8 @@ export const addDays = (s, n) => { const d = parse(s); d.setDate(d.getDate() + n
 export const today = () => iso(new Date())
 export const diffDays = (a, b) => Math.round((parse(b) - parse(a)) / 864e5)
 export const YEAR_START = '2027-01-01', YEAR_END = '2027-12-31'
+// The app begins on 1 January: older dates are never shown.
+export const notBefore = d => d < YEAR_START ? YEAR_START : d
 export const range = (a, b) => Array.from({ length: Math.max(0, diffDays(a, b) + 1) }, (_, i) => addDays(a, i))
 export const fmt = (s, o = { day: 'numeric', month: 'short' }) => parse(s).toLocaleDateString('en-IN', o)
 export const weekStart = s => addDays(s, -((parse(s).getDay() + 6) % 7))

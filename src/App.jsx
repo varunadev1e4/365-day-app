@@ -114,7 +114,7 @@ export default function App() {
   return <div className="shell">
     <nav className="side" aria-label="Main"><div className="logo"><Sprout size={40} /><b>My 365</b></div>{links}</nav>
     <div className="main">
-      <div className="top">{DEMO ? <span className="pill">Preview · made-up data</span> : <span />}<span className={'sync ' + status} role="status">{label}</span></div>
+      <div className="top">{DEMO ? <span className="pill">Preview · nothing is saved</span> : <span />}<span className={'sync ' + status} role="status">{label}</span></div>
       {error && <div className="card" role="alert">{error} <button className="link" onClick={clearError}>OK</button></div>}
       <main>{inner && page !== 'daily' && <a className="back" href="#/progress">← Progress</a>}<Page key={(page || 'today') + new Date().toDateString()} param={param} sub={sub} theme={theme} setTheme={setTheme} onLock={lock} onSignOut={signOut} /></main>
     </div>
