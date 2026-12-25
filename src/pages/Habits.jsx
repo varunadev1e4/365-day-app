@@ -29,7 +29,7 @@ export default function Habits() {
       return <Card key={h.id} className="habit">
         <div className="habit-top">
           <button className={`tick ${state || ''}`} onClick={() => cycle(h, t)} aria-label={`${h.name} today: ${state || 'not marked'}`}>{state === 'done' ? '✓' : state === 'skipped' ? '↷' : h.icon}</button>
-          <div><h3>{h.name}</h3><p>🔥 {s.n} {s.unit} streak · {h.per_week === 7 ? 'daily' : `${h.per_week}× a week`}</p>
+          <div><h3>{h.name}</h3><p>{s.n} {s.unit} streak · {h.per_week === 7 ? 'daily' : `${h.per_week}× a week`}</p>
             <p>Week {U.show(U.habitPct(h, U.weekStart(t), t, logs, entries), '%')} · Month {U.show(U.habitPct(h, U.monthStart(t), t, logs, entries), '%')}</p></div>
           <button className="btn small" onClick={() => setOpen(open === h.id ? null : h.id)} aria-expanded={open === h.id}>{open === h.id ? 'Close' : 'History'}</button>
         </div>
@@ -48,7 +48,7 @@ export default function Habits() {
         </>}
       </Card>
     })}
-    <Card title="Add your own habit" color="tint-yellow"><form className="row" onSubmit={add}><Field label="Habit name"><input value={name} onChange={e => setName(e.target.value)} /></Field><button className="btn pink">Add</button></form></Card>
+    <Card title="Add your own habit"><form className="row" onSubmit={add}><Field label="Habit name"><input value={name} onChange={e => setName(e.target.value)} /></Field><button className="btn pink">Add</button></form></Card>
     <Card title="Paused and archived">
       {list.filter(h => h.status !== 'active').map(h => <p key={h.id}>{h.icon} {h.name} <span className="pill">{h.status}</span>
         <button className="link" onClick={() => save('habits', { ...h, status: 'active' })}>Resume</button>

@@ -14,7 +14,7 @@ export function toIcs(tasks, time = '06:30', link = '') {
     const d = date.replace(/-/g, ''), rest = list.some(t => t.link === 'rest')
     return ['BEGIN:VEVENT', `UID:my365-${date}@my365`, `DTSTAMP:${stamp}`, `DTSTART:${d}T${time.replace(':', '')}00`, 'DURATION:PT30M',
       `SUMMARY:${rest ? 'My 365: recovery day' : `My 365: ${list.length} tasks`}`,
-      `DESCRIPTION:${esc(list.map(t => '- ' + t.title).join('\n') + (link ? `\nTick them here: ${link}#/plans/today/${date}` : ''))}`,
+      `DESCRIPTION:${esc(list.map(t => '- ' + t.title).join('\n') + (link ? `\nTick them here: ${link}#/daily/${date}` : ''))}`,
       'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Today’s plan', 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT']
   })
   return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//My365//Plans//EN', 'CALSCALE:GREGORIAN', ...events, 'END:VCALENDAR'].map(fold).join('\r\n') + '\r\n'

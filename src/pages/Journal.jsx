@@ -46,7 +46,7 @@ export default function Journal() {
     .sort((a, b) => b.log_date.localeCompare(a.log_date))
   return <>
     <h1>Journal</h1>
-    <Card title="New entry" color="tint-pink"><JournalForm date={U.today()} /></Card>
+    <Card title="New entry"><JournalForm date={U.today()} /></Card>
     <Card title="History" right={<span className="pill">{list.length}</span>}>
       <div className="row">
         <Field label="Search words or tags"><input value={q} onChange={e => setQ(e.target.value)} /></Field>

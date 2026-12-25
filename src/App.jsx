@@ -2,20 +2,21 @@ import { useEffect, useState } from 'react'
 import { sb, DEMO } from './lib/supabase.js'
 import { start, stop, useStore, flush, clearError } from './lib/store.js'
 import { Sprout, Card, Field } from './ui/kit.jsx'
-import Dashboard from './pages/Dashboard.jsx'
-import Daily from './pages/Daily.jsx'
-import History from './pages/History.jsx'
-import Habits from './pages/Habits.jsx'
-import Calendar from './pages/Calendar.jsx'
-import Journal from './pages/Journal.jsx'
-import Analytics from './pages/Analytics.jsx'
-import Goals from './pages/Goals.jsx'
-import Reviews from './pages/Reviews.jsx'
-import Settings from './pages/Settings.jsx'
+import Today from './pages/Today.jsx'
 import Plans from './pages/Plans.jsx'
+import Progress from './pages/Progress.jsx'
+import Habits from './pages/Habits.jsx'
+import Journal from './pages/Journal.jsx'
+import Goals from './pages/Goals.jsx'
+import Settings from './pages/Settings.jsx'
+import History from './pages/History.jsx'
 
-const NAV = [['','🏠','Dashboard',Dashboard],['daily','✏️','Daily',Daily],['plans','🗺️','My Plans',Plans],['habits','✅','Habits',Habits],['history','💪','Workout history',History],['calendar','📅','Calendar',Calendar],
-  ['journal','📓','Journal',Journal],['analytics','📈','Analytics',Analytics],['goals','🎯','Goals',Goals],['reviews','🔍','Reviews',Reviews],['settings','⚙️','Settings',Settings]]
+const icon = d => <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>
+const NAV = [['', 'Today', 'M5 12l4 4 10-10', Today], ['plans', 'Plan', 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4', Plans],
+  ['progress', 'Progress', 'M4 20V10M12 20V4M20 20v-7', Progress], ['journal', 'Journal', 'M6 3h12v18H6zM9 8h6M9 12h6', Journal],
+  ['settings', 'Settings', 'M4 7h16M4 17h16M9 4v6M15 14v6', Settings]]
+// pages reached from inside a tab
+const SUB = { daily: ['', Today], habits: ['progress', Habits], goals: ['progress', Goals], history: ['progress', History] }
 
 const flag = { get: () => { try { return sessionStorage.getItem('open') } catch { return null } }, set: v => { try { v ? sessionStorage.setItem('open', '1') : sessionStorage.removeItem('open') } catch {} } }
 
@@ -56,7 +57,7 @@ function Pin({ isNew, onOpen, onSignOut }) {
 const useHash = () => { const [h, set] = useState(location.hash); useEffect(() => { const f = () => { set(location.hash); scrollTo(0, 0) }; addEventListener('hashchange', f); return () => removeEventListener('hashchange', f) }, []); return h.replace(/^#\/?/, '').split('/') }
 
 export default function App() {
-  const [session, setSession] = useState(undefined), [gate, setGate] = useState(DEMO ? 'open' : 'check'), [more, setMore] = useState(false)
+  const [session, setSession] = useState(undefined), [gate, setGate] = useState(DEMO ? 'open' : 'check')
   const [theme, setThemeState] = useState(() => { try { return localStorage.getItem('theme') || 'system' } catch { return 'system' } })
   const [page, param, sub] = useHash()
   const { ready, status, locked, error } = useStore()
@@ -67,7 +68,6 @@ export default function App() {
 
   const setTheme = v => { setThemeState(v); try { localStorage.setItem('theme', v) } catch {} }
   useEffect(() => { const mq = matchMedia('(prefers-color-scheme: dark)'); const f = () => { document.documentElement.dataset.theme = theme === 'system' ? (mq.matches ? 'dark' : 'light') : theme }; f(); mq.addEventListener('change', f); return () => mq.removeEventListener('change', f) }, [theme])
-  useEffect(() => setMore(false), [page])
 
   useEffect(() => {
     if (!sb) return
@@ -106,18 +106,18 @@ export default function App() {
   if (gate !== 'open') return <Pin isNew={gate === 'new'} onSignOut={signOut} onOpen={() => { flag.set(true); setGate('open') }} />
   if (!ready) return <Gate title="Getting your records…">{error && <p role="alert">{error}</p>}</Gate>
 
-  const current = NAV.find(n => n[0] === page) || NAV[0]
-  const Page = current[3]
+  const inner = SUB[page]
+  const tab = inner ? inner[0] : NAV.some(n => n[0] === page) ? page : ''
+  const Page = inner ? inner[1] : NAV.find(n => n[0] === tab)[3]
   const label = { saved: '✓ Saved', saving: '… Saving', offline: '⚡ Offline: will send later', error: '! Retrying' }[status]
-  const link = ([path, icon, name]) => <a key={path} href={'#/' + path} className={current[0] === path ? 'on' : ''} aria-current={current[0] === path ? 'page' : undefined}><span>{icon}</span>{name}</a>
+  const links = NAV.map(([path, name, d]) => <a key={path} href={'#/' + path} className={tab === path ? 'on' : ''} aria-current={tab === path ? 'page' : undefined}>{icon(d)}<span>{name}</span></a>)
   return <div className="shell">
-    <nav className="side" aria-label="Main"><div className="logo"><Sprout size={44} /><b>My 365</b></div>{NAV.map(link)}</nav>
+    <nav className="side" aria-label="Main"><div className="logo"><Sprout size={40} /><b>My 365</b></div>{links}</nav>
     <div className="main">
       <div className="top">{DEMO ? <span className="pill">Preview · made-up data</span> : <span />}<span className={'sync ' + status} role="status">{label}</span></div>
-      {error && <div className="card tint-pink" role="alert">{error} <button className="link" onClick={clearError}>OK</button></div>}
-      <main><Page key={current[0] + new Date().toDateString()} param={param} sub={sub} theme={theme} setTheme={setTheme} onLock={lock} onSignOut={signOut} /></main>
+      {error && <div className="card" role="alert">{error} <button className="link" onClick={clearError}>OK</button></div>}
+      <main>{inner && page !== 'daily' && <a className="back" href="#/progress">← Progress</a>}<Page key={(page || 'today') + new Date().toDateString()} param={param} sub={sub} theme={theme} setTheme={setTheme} onLock={lock} onSignOut={signOut} /></main>
     </div>
-    <nav className="bottom" aria-label="Main mobile">{NAV.slice(0, 4).map(link)}<button onClick={() => setMore(!more)} aria-expanded={more} className={NAV.indexOf(current) > 3 || more ? 'on' : ''}><span>☰</span>More</button></nav>
-    {more && <div className="sheet card">{NAV.slice(4).map(link)}</div>}
+    <nav className="bottom" aria-label="Main mobile">{links}</nav>
   </div>
 }

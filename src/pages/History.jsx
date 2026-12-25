@@ -22,7 +22,7 @@ function LogWorkout({ date: initial, data }) {
     saveLog(date, { strength_done: true, workout_name: s.name, ...(s.minutes != null && { exercise_minutes: s.minutes }) })
     setRows([]); setName(''); setMin(''); setMsg('Workout saved. Well done! 💪')
   }
-  return <Card title="Log a workout" color="tint-blue">
+  return <Card title="Log a workout">
     <div className="row">
       <Field label="Date"><input type="date" value={date} max={U.today()} onChange={e => e.target.value && setDate(e.target.value)} /></Field>
       <Field label="Start from a routine"><select value="" onChange={e => load(e.target.value)}><option value="">Choose…</option>{data.routines.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}</select></Field>
@@ -75,23 +75,21 @@ function Records({ data }) {
   const metric = best('weight') != null ? 'weight' : best('reps') != null ? 'reps' : 'seconds'
   const byDate = {}
   sets.forEach(s => { const d = dates[s.session_id]; if (s[metric] != null) byDate[d] = Math.max(byDate[d] || 0, Number(s[metric])) })
-  const walks = U.range(U.addDays(U.today(), -29), U.today()), logs = U.logMap(data)
   return <>
-    <Card title="Personal records" color="tint-pink">
+    <Card title="Personal records">
       {!used.length ? <Empty>Save a workout and your records appear here.</Empty> : <>
         <select value={id} onChange={e => setSel(e.target.value)} aria-label="Exercise">{used.map(e => <option key={e.id} value={e.id}>{e.name}</option>)}</select>
         <dl className="facts"><div><dt>Most reps</dt><dd>{U.show(best('reps'))}</dd></div><div><dt>Heaviest</dt><dd>{U.show(best('weight'), ' kg')}</dd></div><div><dt>Longest hold</dt><dd>{U.show(best('seconds'), ' s')}</dd></div></dl>
         <Chart title={`Best ${metric} per day`} points={Object.keys(byDate).sort().map(d => ({ label: U.fmt(d), v: byDate[d] }))} />
       </>}
     </Card>
-    <Chart title="Walking (separate from strength)" type="bar" unit=" min" color="#6cc8ff" points={walks.map(d => ({ label: U.fmt(d), v: logs[d]?.walk_minutes ?? null }))} />
   </>
 }
 
 export default function History({ param, sub }) {
   const { data } = useStore()
   // the optional sets-and-reps form, opened from a plan day or the daily tracker
-  if (param === 'log') return <><a className="btn small" href="#/history">← Workout history</a><LogWorkout date={/^\d{4}-\d\d-\d\d$/.test(sub || '') ? sub : U.today()} data={data} /></>
+  if (param === 'log') return <><a className="back" href="#/history">← Workout history</a><LogWorkout date={/^\d{4}-\d\d-\d\d$/.test(sub || '') ? sub : U.today()} data={data} /></>
   return <>
     <h1>Workout history</h1>
     <Days data={data} />

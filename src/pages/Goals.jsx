@@ -3,7 +3,7 @@ import { useStore, save, remove } from '../lib/store.js'
 import * as U from '../lib/util.js'
 import { Card, Field, Num, Bar, Tabs, Empty } from '../ui/kit.jsx'
 
-const CATS = { physical: ['💪 Physical', 'tint-blue'], mental: ['🧠 Mental', 'tint-lilac'], emotional: ['💗 Emotional', 'tint-pink'] }
+const CATS = { physical: ['Physical', 'tint-blue'], mental: ['Mental', 'tint-lilac'], emotional: ['Emotional', 'tint-pink'] }
 const METRICS = { manual: 'I will update it myself', weight: 'Latest weight', walk_minutes: 'Longest walk (min)', meditation_days: 'Meditation days', journal_days: 'Journaling days', social_days: 'Social days', strength_days: 'Strength days', outdoor_days: 'Outdoor days' }
 const DAYS = { meditation_days: 'meditation_done', journal_days: 'journal_done', social_days: 'social_done', strength_days: 'strength_done', outdoor_days: 'outdoor_minutes' }
 
@@ -46,7 +46,7 @@ export default function Goals() {
   const list = data.goals.filter(g => tab === 'done' ? g.completed_on : !g.completed_on)
   return <>
     <h1>Goals</h1>
-    <Tabs value={tab} onChange={setTab} items={[['open','Active'],['done','Completed 🏆']]} />
+    <Tabs value={tab} onChange={setTab} items={[['open','Active'],['done','Completed']]} />
     {!edit && <button className="btn yellow" onClick={() => setEdit({ category: 'physical', metric: 'manual', milestones: [], start_date: U.today() })}>+ New goal</button>}
     {edit && <Card title={edit.id ? 'Edit goal' : 'New goal'}><GoalForm key={edit.id || 'new'} goal={edit} onDone={() => setEdit(null)} /></Card>}
     {!list.length && <Empty>{tab === 'done' ? 'Finished goals will rest here.' : 'No goals yet. Add one when you feel ready.'}</Empty>}

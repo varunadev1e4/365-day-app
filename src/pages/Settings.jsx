@@ -56,7 +56,7 @@ export default function Settings({ theme, setTheme, onLock, onSignOut }) {
   return <>
     <h1>Settings</h1>
     {msg && <div className="card yellow" role="status">{msg}</div>}
-    <Card title="Cloud sync" color="mint"><p>Status: <b>{status}</b></p><p>Last successful sync: <b>{lastSync ? lastSync.toLocaleString('en-IN') : 'not yet'}</b></p>{!DEMO && <button className="btn" onClick={() => refresh()}>Sync now</button>}</Card>
+    <Card title="Cloud sync"><p>Status: <b>{status}</b></p><p>Last successful sync: <b>{lastSync ? lastSync.toLocaleString('en-IN') : 'not yet'}</b></p>{!DEMO && <button className="btn" onClick={() => refresh()}>Sync now</button>}</Card>
     <Card title="Starting point (baseline)">
       <div className="row">
         <Field label="Date"><input type="date" value={p.baseline_date || ''} onChange={e => e.target.value && set('baseline_date')(e.target.value)} /></Field>
@@ -82,9 +82,9 @@ export default function Settings({ theme, setTheme, onLock, onSignOut }) {
     </Card>
     <Card title="Security">
       <form className="row" onSubmit={changePin}><Field label="Current PIN">{pin('old')}</Field><Field label="New PIN">{pin('next')}</Field><button className="btn">Change PIN</button></form>
-      <button className="btn dark" onClick={onLock}>Lock now 🔒</button> <button className="btn" onClick={onSignOut}>Sign out</button>
+      <button className="btn dark" onClick={onLock}>Lock now</button> <button className="btn" onClick={onSignOut}>Sign out</button>
     </Card>
-    <Card title="Delete everything" color="tint-pink">
+    <Card title="Delete everything">
       <p>This removes all records from the cloud. It cannot be undone. Download a backup first.</p>
       <form className="row" onSubmit={wipe}><Field label="Type DELETE"><input value={sure} onChange={e => setSure(e.target.value)} /></Field><Field label="Your PIN">{pin('del')}</Field><button className="btn danger">Delete all data</button></form>
     </Card>

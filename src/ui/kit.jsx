@@ -11,7 +11,7 @@ export const Stat = ({ label, value, sub, color }) => (
 )
 export const Bar = ({ value, label, color = 'mint' }) => (
   <div className="meter">
-    <div className="meter-label"><span>{label}</span><b>{value == null ? '–' : value + '%'}</b></div>
+    {label && <div className="meter-label"><span>{label}</span><b>{value == null ? '–' : value + '%'}</b></div>}
     <div className="track"><i className={color} style={{ width: Math.min(100, value || 0) + '%' }} /></div>
   </div>
 )
