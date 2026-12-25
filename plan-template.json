@@ -1,0 +1,43 @@
+{
+  "month": "2027-02",
+  "title": "February 2027: Keep going",
+  "objectives": ["Walk 30 minutes comfortably", "Two strength workouts a week"],
+  "milestones": ["Finish 8 strength workouts"],
+  "workouts": [
+    {
+      "name": "Workout A",
+      "exercises": [
+        { "name": "Chair squat", "sets": 2, "reps": "10", "rest": "60 sec", "instructions": "Sit back to a chair, then stand up.", "care": "Use your hands if needed." },
+        { "name": "Wall push-up", "sets": 2, "reps": "10", "rest": "60 sec", "instructions": "Hands on the wall, bend and push.", "care": "Keep your body straight." }
+      ]
+    }
+  ],
+  "weeks": [
+    {
+      "name": "Week 1",
+      "objectives": ["Settle into the new month"],
+      "days": [
+        {
+          "date": "2027-02-01",
+          "recovery": false,
+          "tasks": [
+            { "title": "5-minute pranayama", "type": "morning", "link": "pranayama", "minutes": 5 },
+            { "title": "5-minute meditation", "type": "morning", "link": "meditation", "minutes": 5 },
+            { "title": "30-minute walk", "type": "morning", "link": "walk", "minutes": 30 },
+            { "title": "Strength: Workout A", "type": "strength", "link": "strength", "minutes": 25, "workout": "Workout A" },
+            { "title": "Journal: 3 good things", "type": "mind", "link": "journal" },
+            { "title": "Evening reflection", "type": "mind", "link": "reflection" }
+          ]
+        },
+        {
+          "date": "2027-02-02",
+          "recovery": true,
+          "tasks": [
+            { "title": "Recovery day: rest and stretch", "type": "recovery", "link": "rest" },
+            { "title": "Call a friend", "type": "mind", "link": "social" }
+          ]
+        }
+      ]
+    }
+  ]
+}
