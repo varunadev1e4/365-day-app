@@ -40,7 +40,7 @@ On your phone, open the site and choose "Add to Home screen".
     npm test                # database security tests
 
 ## My Plans
-- The January plan (from 25 Dec 2026) is added the first time you open the app.
+- The January plan (from 1 Jan 2027) is added the first time you open the app.
 - End of each month: My Plans > Import > **Copy request**, give it to your AI, paste the answer back, check, publish.
 - Publishing again for the same month makes a new version. Old versions stay in History.
 - Small edits on a week page change the current version only and do not make a new one.

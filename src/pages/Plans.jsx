@@ -187,7 +187,6 @@ function Week({ id }) {
   return <>
     <a className="btn small" href="#/plans/weeks">← All weeks</a>
     <Card color="yellow"><h1>{w.name}</h1><p><b>{U.fmt(w.start_date)} – {U.fmt(w.end_date, { day: 'numeric', month: 'short', year: 'numeric' })}</b>{!plan.is_current && <span className="pill">old version</span>}</p>
-      {w.end_date < U.YEAR_START && <p>Foundation days. They are not counted in your 365 days.</p>}
       <Bar label={`Week progress: ${total.done} of ${total.total} tasks`} value={total.pct} /></Card>
     <Tabs value={filter} onChange={setFilter} items={[['all','All'],['pending','Pending'],['done','Completed'],['skipped','Skipped']]} />
     <div className="daychips" role="group" aria-label="Choose a day">{days.map(d => { const pr = P.progress(tasks.filter(x => x.task_date === d), data)

@@ -125,7 +125,7 @@ export function normalise(input, fallbackMonth) {
 
 export function validate(plan) {
   const errors = [], warnings = [], real = d => /^\d{4}-\d\d-\d\d$/.test(d) && U.iso(U.parse(d)) === d
-  const first = plan.month + '-01', last = U.monthEnd(first), min = plan.month === '2027-01' ? '2026-12-25' : first
+  const first = plan.month + '-01', last = U.monthEnd(first), min = first
   const days = plan.weeks.flatMap(w => w.days)
   if (!days.length) errors.push('No days were found. Each day needs a date line, then its tasks.')
   const seen = new Set()
@@ -150,15 +150,6 @@ export function validate(plan) {
 export function toRows(plan, data) {
   const month = plan.month + '-01', id = crypto.randomUUID()
   const old = data.plans.find(p => p.month === month && p.is_current)
-  // Weeks before the 1st (your December foundation week) stay, unless the new plan has its own.
-  if (old && !plan.weeks.some(w => w.days.some(d => d.date < month))) {
-    const prev = toJson(data, old)
-    const early = prev.weeks.filter(w => w.end < month)
-    const names = new Set(plan.workouts.map(w => w.name.toLowerCase()))
-    const used = early.flatMap(w => w.days).flatMap(d => d.tasks).map(t => (t.title + ' ' + (t.details || '')).toLowerCase())
-    plan = { ...plan, weeks: [...early, ...plan.weeks],
-      workouts: [...plan.workouts, ...prev.workouts.filter(w => !names.has(w.name.toLowerCase()) && used.some(u => u.includes(w.name.toLowerCase())))] }
-  }
   const oldTasks = old ? data.plan_tasks.filter(t => t.plan_id === old.id) : []
   const oldWeeks = old ? data.plan_weeks.filter(w => w.plan_id === old.id) : []
   const key = t => t.task_date + '|' + t.title.toLowerCase().replace(/\W/g, '')

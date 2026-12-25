@@ -1,4 +1,4 @@
-// The first plan (25 December 2026 to 31 January 2027), in the same JSON shape you import.
+// The first plan (1 to 31 January 2027), in the same JSON shape you import.
 import { addDays, parse, range } from './util.js'
 
 const ex = (name, sets, reps, rest, instructions, care) => ({ name, sets, reps, rest, instructions, care })
@@ -14,7 +14,7 @@ const moves = (sets, more) => ({
   calf: ex('Standing calf raise', sets, more ? '15' : '10', '45 sec', 'Hold a wall, rise on your toes, lower.', 'Keep your balance.'),
   dead: ex('Dead bug', sets, more ? '8 each side' : '6 each side', '45 sec', 'On your back, lower opposite arm and leg, return, switch.', 'Lower back stays on the floor.'),
 })
-const levels = [['Foundation', 1, false], ['Build', 2, false], ['Grow', 2, true]]
+const levels = [['Start', 1, false], ['Build', 2, false], ['Grow', 2, true]]
 export const WORKOUTS = levels.flatMap(([name, sets, more]) => {
   const m = moves(sets, more)
   return [{ name: `${name} A`, exercises: [MARCH, m.squat, m.push, m.row, m.bridge, m.bird] },
@@ -23,11 +23,10 @@ export const WORKOUTS = levels.flatMap(([name, sets, more]) => {
 
 // name, first day, last day, walk minutes, level, objectives
 const WEEKS = [
-  ['Foundation Week', '2026-12-25', '2026-12-31', [20,20,0,20,20,20,20], 'Foundation', ['Start small and finish the week', 'Learn each exercise slowly', 'Write down why you want to change']],
-  ['Week 2: Find a rhythm', '2027-01-01', '2027-01-07', [20,20,0,22,22,22,22], 'Foundation', ['Same wake-up time most days', 'Two strength workouts', 'Notice what gives you energy']],
-  ['Week 3: Steady steps', '2027-01-08', '2027-01-14', [25,25,0,25,25,25,25], 'Build', ['Walk 25 minutes if comfortable', 'Two sets in strength work', 'Contact two friends']],
-  ['Week 4: Clear mind', '2027-01-15', '2027-01-21', [28,28,0,28,28,28,28], 'Build', ['Spot one repeating worry and write a next step', 'Spend more time outdoors']],
-  ['Week 5: Grow', '2027-01-22', '2027-01-28', [30,30,0,30,30,30,30], 'Grow', ['Walk up to 30 minutes', 'A few more repetitions, only with good form', 'Visit a new place']],
+  ['Week 1: Find a rhythm', '2027-01-01', '2027-01-07', [20,20,0,22,22,22,22], 'Start', ['Same wake-up time most days', 'Two strength workouts', 'Notice what gives you energy']],
+  ['Week 2: Steady steps', '2027-01-08', '2027-01-14', [25,25,0,25,25,25,25], 'Build', ['Walk 25 minutes if comfortable', 'Two sets in strength work', 'Contact two friends']],
+  ['Week 3: Clear mind', '2027-01-15', '2027-01-21', [28,28,0,28,28,28,28], 'Build', ['Spot one repeating worry and write a next step', 'Spend more time outdoors']],
+  ['Week 4: Grow', '2027-01-22', '2027-01-28', [30,30,0,30,30,30,30], 'Grow', ['Walk up to 30 minutes', 'A few more repetitions, only with good form', 'Visit a new place']],
   ['Final three days', '2027-01-29', '2027-01-31', [30,30,0], 'Grow', ['Finish January gently', 'Review the month and plan February']],
 ]
 // by weekday, Sunday first
@@ -44,9 +43,9 @@ const MIND = [
 export function januaryPlan() {
   const t = (title, area, link = null, minutes = null, details = null) => ({ title, type: area, link, minutes, details })
   return {
-    month: '2027-01', title: 'January 2027: Foundation',
+    month: '2027-01', title: 'January 2027: First steps',
     objectives: ['Build a gentle daily routine', 'Walk more, step by step', 'Do two beginner strength workouts a week', 'Look after mind and friendships'],
-    milestones: ['Complete the foundation week', 'Walk 25 minutes comfortably', 'Walk 30 minutes comfortably', 'Finish 8 strength workouts', 'Write 4 weekly reflections'],
+    milestones: ['Complete the first week', 'Walk 25 minutes comfortably', 'Walk 30 minutes comfortably', 'Finish 8 strength workouts', 'Write 4 weekly reflections'],
     workouts: WORKOUTS,
     weeks: WEEKS.map(([name, start, end, walks, level, objectives]) => ({
       name, start, end, objectives,
@@ -59,7 +58,7 @@ export function januaryPlan() {
           t('Eat breakfast', 'morning')]
         const workout = wd === 6 ? `${level} A` : wd === 2 && end !== '2027-01-31' ? `${level} B` : null
         if (workout) tasks.push({ ...t(`Strength: ${workout}`, 'strength', 'strength', 25, 'Morning or evening. If you walked in the morning, do this in the evening, or the other way round.'), workout })
-        const mind = date === '2026-12-25' ? [['Write 10 sentences about why I want to change', 'journal']] : MIND[wd]
+        const mind = date === '2027-01-01' ? [['Write 10 sentences about why I want to change', 'journal']] : MIND[wd]
         mind.forEach(([title, link]) => tasks.push(t(title, 'mind', link)))
         tasks.push(t('Evening reflection', 'mind', 'reflection'))
         return { date, recovery: rest, tasks }
